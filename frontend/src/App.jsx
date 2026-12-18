@@ -204,10 +204,6 @@ function App() {
                     {message.text}
                   </div>
 
-                  <span className="message-time">
-                    {message.sender === 'user' ? 'You' : 'MUST AI Assistant'}
-                  </span>
-
                 </div>
 
                 {message.sender === 'user' && (
