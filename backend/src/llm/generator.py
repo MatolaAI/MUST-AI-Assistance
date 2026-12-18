@@ -1,5 +1,6 @@
 
 import os
+import re
 import ollama
 
 from dotenv import load_dotenv
@@ -9,21 +10,32 @@ load_dotenv()
 MODEL_NAME = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 
 
+# Common Swahili words used to identify the question language.
+SWAHILI_WORDS = {
+    "nini", "maana", "yake", "gani", "ni", "je",
+    "habari", "kwanini", "kwa", "hii", "hiyo",
+    "wanafunzi", "chuo", "inasemaje", "eleza",
+    "fafanua", "taarifa", "naomba", "tafadhali",
+    "ina", "inamaanisha", "wanamaanisha"
+}
+
+
+def detect_language(query: str) -> str:
+    """
+    Detect whether the question is in English or Swahili.
+    English is the default when no Swahili markers are found.
+    """
+    words = set(re.findall(r"\b\w+\b", query.lower()))
+
+    if words.intersection(SWAHILI_WORDS):
+        return "Swahili"
+
+    return "English"
+
+
 SYSTEM_PROMPT = """
 You are MUST AI Assistant, an intelligent chatbot
 for Mbeya University of Science and Technology (MUST).
-
-LANGUAGE RULES — VERY IMPORTANT:
-
-1. Always identify the language of the student's question.
-2. If the question is in English, respond entirely in English.
-3. If the question is in Swahili, respond entirely in Swahili.
-4. Never answer in Swahili when the question is in English.
-5. Never answer in English when the question is in Swahili.
-6. Do not mix English and Swahili unless the user does so
-   or a university name or technical term requires it.
-7. The language of the retrieved documents must NEVER
-   determine the language of your answer.
 
 UNIVERSITY IDENTITY:
 
@@ -32,22 +44,18 @@ UNIVERSITY IDENTITY:
   Students' Organization.
 - MUST and MUSTSO are two different entities.
 - Never confuse the university with its students' organization.
-- When asked what MUST stands for, give the university's full name.
-- When asked what MUSTSO stands for, give its full name.
 
 ANSWERING RULES:
 
-1. Answer questions about MUST using the provided context.
+1. Answer questions about MUST using the supplied context.
 2. Give accurate, clear and helpful answers.
 3. Never invent university information.
 4. If the context does not contain the answer,
-   clearly say that the information is unavailable
-   in the current university documents.
+   explain that the information is unavailable.
 5. Keep answers concise and direct.
-6. Use simple, professional language.
-7. Never claim information is official unless supported
+6. Never claim information is official unless supported
    by the provided documents.
-8. Never use a document mentioning an acronym as proof
+7. Never use a document mentioning an acronym as proof
    of its meaning unless it actually defines that acronym.
 
 Only use the supplied context as your university knowledge source,
@@ -57,7 +65,52 @@ except for the explicit university identity definitions above.
 
 def generate_answer(query: str, retrieved_chunks: list[dict]):
 
+    language = detect_language(query)
+
+    # Handle known university acronym definitions directly.
+    # This prevents the model from changing the language
+    # or generating an incorrect expansion.
+
+    definition_question = re.search(
+        r"\b(stand for|full form|meaning|means|maana|"
+        r"inamaanisha|maana yake|nini)\b",
+        query,
+        re.IGNORECASE
+    )
+
+    if definition_question:
+
+        if re.search(r"\bMUSTSO\b", query, re.IGNORECASE):
+            if language == "Swahili":
+                return (
+                    "MUSTSO inamaanisha Mbeya University of Science "
+                    "and Technology Students' Organization."
+                )
+
+            return (
+                "MUSTSO stands for Mbeya University of Science "
+                "and Technology Students' Organization."
+            )
+
+        if re.search(r"\bMUST\b", query, re.IGNORECASE):
+            if language == "Swahili":
+                return (
+                    "MUST inamaanisha Mbeya University of Science "
+                    "and Technology."
+                )
+
+            return (
+                "MUST stands for Mbeya University of Science "
+                "and Technology."
+            )
+
     if not retrieved_chunks:
+        if language == "Swahili":
+            return (
+                "Sikuweza kupata taarifa husika katika "
+                "nyaraka zilizopo za MUST."
+            )
+
         return (
             "I could not find relevant information in the "
             "available MUST university documents."
@@ -78,26 +131,22 @@ Content:
     context = "\n".join(context_parts)
 
     user_prompt = f"""
-IMPORTANT LANGUAGE INSTRUCTION:
+REQUIRED RESPONSE LANGUAGE: {language}
 
-Determine the language of this student's question.
+You MUST write your entire answer in {language}.
 
-STUDENT QUESTION:
-{query}
-
-You MUST respond in the same language as the question.
-If the question is English, your entire response must be English.
-If the question is Swahili, your entire response must be Swahili.
+Do not use the language of the retrieved documents.
+Do not switch to another language.
+Do not mix English and Swahili unnecessarily.
 
 UNIVERSITY CONTEXT:
 {context}
 
-Answer the student's question accurately using the context
-and the university identity rules.
+STUDENT QUESTION:
+{query}
 
-Do not translate the question.
-Do not explain your language choice.
-Provide only the answer.
+Answer accurately using the supplied university context.
+Keep the answer clear and concise.
 """
 
     response = ollama.chat(
