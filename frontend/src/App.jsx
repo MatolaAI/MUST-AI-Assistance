@@ -12,7 +12,6 @@ import {
   FileText,
 } from 'lucide-react'
 import './App.css'
-
 const API_URL = 'http://127.0.0.1:8000/api/v1/chat'
 
 const suggestions = [
@@ -34,22 +33,13 @@ function App() {
 
     if (!text || isLoading) return
 
-    const userMessageId = Date.now()
-    const assistantMessageId = userMessageId + 1
-
-    // Display the user's message immediately.
+    // Display user's message
     setMessages((previous) => [
       ...previous,
       {
-        id: userMessageId,
+        id: Date.now(),
         text,
         sender: 'user',
-      },
-      {
-        id: assistantMessageId,
-        text: 'Searching MUST documents and preparing your answer...',
-        sender: 'bot',
-        loading: true,
       },
     ])
 
@@ -71,45 +61,32 @@ function App() {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(
-          data.detail || 'Something went wrong. Please try again.'
-        )
+        throw new Error(data.detail || 'Backend request failed.')
       }
 
-      if (!data.success || !data.answer) {
-        throw new Error('The backend returned an invalid response.')
-      }
+      // Display actual backend answer
+      setMessages((previous) => [
+        ...previous,
+        {
+          id: Date.now() + 1,
+          text: data.answer,
+          sender: 'bot',
+          sources: data.sources,
+        },
+      ])
 
-      // Replace the loading message with the real AI response.
-      setMessages((previous) =>
-        previous.map((message) =>
-          message.id === assistantMessageId
-            ? {
-                ...message,
-                text: data.answer,
-                sources: data.sources || [],
-                loading: false,
-              }
-            : message
-        )
-      )
     } catch (error) {
-      console.error('Chat API error:', error)
+      console.error('Backend connection error:', error)
 
-      setMessages((previous) =>
-        previous.map((message) =>
-          message.id === assistantMessageId
-            ? {
-                ...message,
-                text: error.message.includes('Failed to fetch')
-                  ? 'Unable to connect to MUST AI server. Please make sure the FastAPI backend is running.'
-                  : error.message,
-                loading: false,
-                isError: true,
-              }
-            : message
-        )
-      )
+      setMessages((previous) => [
+        ...previous,
+        {
+          id: Date.now() + 1,
+          text: error.message || 'Unable to connect to the backend.',
+          sender: 'bot',
+        },
+      ])
+
     } finally {
       setIsLoading(false)
     }
@@ -206,9 +183,8 @@ function App() {
 
             {messages.map((message) => (
               <div
-                className={`message-row ${
-                  message.sender === 'user' ? 'user-row' : 'bot-row'
-                }`}
+                className={`message-row ${message.sender === 'user' ? 'user-row' : 'bot-row'
+                  }`}
                 key={message.id}
               >
                 {message.sender === 'bot' && (
@@ -219,11 +195,10 @@ function App() {
 
                 <div className="message-content">
                   <div
-                    className={`message-bubble ${
-                      message.sender === 'user'
+                    className={`message-bubble ${message.sender === 'user'
                         ? 'user-bubble'
                         : 'bot-bubble'
-                    } ${message.isError ? 'error-bubble' : ''}`}
+                      } ${message.isError ? 'error-bubble' : ''}`}
                   >
                     {message.loading && (
                       <span className="loading-indicator">
