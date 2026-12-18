@@ -7,8 +7,6 @@ import {
   X,
   Minus,
   Sparkles,
-  User,
-  Bot,
 } from 'lucide-react'
 import './App.css'
 const API_URL = 'http://127.0.0.1:8000/api/v1/chat'
@@ -206,11 +204,6 @@ function App() {
 
                 </div>
 
-                {message.sender === 'user' && (
-                  <div className="message-avatar user-avatar">
-                    <User size={19} />
-                  </div>
-                )}
               </div>
             ))}
           </main>
