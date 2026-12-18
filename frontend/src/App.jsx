@@ -1,121 +1,222 @@
+
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import {
+  BookOpen,
+  GraduationCap,
+  Menu,
+  MessageSquare,
+  Plus,
+  Send,
+  Settings,
+  Sparkles,
+  X,
+} from 'lucide-react'
 import './App.css'
 
+const suggestions = [
+  {
+    icon: GraduationCap,
+    title: 'Admission requirements',
+    description: 'What are the admission requirements at MUST?',
+  },
+  {
+    icon: BookOpen,
+    title: 'Tuition and fees',
+    description: 'What are the tuition fees for undergraduate students?',
+  },
+  {
+    icon: MessageSquare,
+    title: 'Student accommodation',
+    description: 'What accommodation facilities are available?',
+  },
+]
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [question, setQuestion] = useState('')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+
+    if (!question.trim()) return
+
+    // We will connect this action to the FastAPI chat endpoint next.
+    alert('The chatbot interface is ready. Backend integration is our next step.')
+  }
+
+  const handleSuggestion = (text) => {
+    setQuestion(text)
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="app-container">
+      {sidebarOpen && (
+        <div
+          className="sidebar-overlay"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
+        <div className="sidebar-header">
+          <div className="brand">
+            <div className="brand-icon">
+              <GraduationCap size={23} />
+            </div>
+
+            <div>
+              <h2>MUST AI</h2>
+              <span>University Assistant</span>
+            </div>
+          </div>
+
+          <button
+            className="icon-button close-sidebar"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Close sidebar"
+          >
+            <X size={20} />
+          </button>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
+
+        <button className="new-chat-button" onClick={() => setQuestion('')}>
+          <Plus size={19} />
+          <span>New conversation</span>
         </button>
-      </section>
 
-      <div className="ticks"></div>
+        <div className="history-section">
+          <p className="section-label">YOUR CONVERSATIONS</p>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          <div className="history-empty">
+            <MessageSquare size={18} />
+            <span>Your conversations will appear here.</span>
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <div className="sidebar-bottom">
+          <div className="university-card">
+            <GraduationCap size={19} />
+            <div>
+              <strong>Mbeya University</strong>
+              <span>of Science and Technology</span>
+            </div>
+          </div>
+
+          <button className="settings-button">
+            <Settings size={18} />
+            <span>Settings</span>
+          </button>
+        </div>
+      </aside>
+
+      <main className="main-content">
+        <header className="topbar">
+          <div className="topbar-left">
+            <button
+              className="icon-button menu-button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open sidebar"
+            >
+              <Menu size={22} />
+            </button>
+
+            <div>
+              <h3>MUST AI Assistant</h3>
+              <span className="online-status">
+                <span className="status-dot" />
+                University knowledge assistant
+              </span>
+            </div>
+          </div>
+
+          <div className="topbar-badge">
+            <Sparkles size={15} />
+            <span>AI Powered</span>
+          </div>
+        </header>
+
+        <section className="chat-area">
+          <div className="welcome-content">
+            <div className="welcome-icon">
+              <GraduationCap size={34} />
+            </div>
+
+            <p className="welcome-eyebrow">WELCOME TO MUST AI</p>
+
+            <h1>
+              Your university,
+              <span> your assistant.</span>
+            </h1>
+
+            <p className="welcome-description">
+              Ask questions about Mbeya University of Science and Technology.
+              Get helpful answers based on available university documents.
+            </p>
+
+            <div className="suggestions">
+              <p className="suggestions-heading">
+                <Sparkles size={16} />
+                Suggested questions
+              </p>
+
+              <div className="suggestion-grid">
+                {suggestions.map((item) => {
+                  const Icon = item.icon
+
+                  return (
+                    <button
+                      className="suggestion-card"
+                      key={item.title}
+                      onClick={() => handleSuggestion(item.description)}
+                    >
+                      <div className="suggestion-icon">
+                        <Icon size={19} />
+                      </div>
+
+                      <div className="suggestion-text">
+                        <strong>{item.title}</strong>
+                        <span>{item.description}</span>
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer className="composer-section">
+          <form className="composer" onSubmit={handleSubmit}>
+            <textarea
+              value={question}
+              onChange={(event) => setQuestion(event.target.value)}
+              placeholder="Ask anything about MUST..."
+              rows={1}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                  event.preventDefault()
+                  handleSubmit(event)
+                }
+              }}
+            />
+
+            <button
+              type="submit"
+              className="send-button"
+              disabled={!question.trim()}
+              aria-label="Send message"
+            >
+              <Send size={19} />
+            </button>
+          </form>
+
+          <p className="disclaimer">
+            MUST AI Assistant can make mistakes. Verify important information
+            using official university documents.
+          </p>
+        </footer>
+      </main>
+    </div>
   )
 }
 
