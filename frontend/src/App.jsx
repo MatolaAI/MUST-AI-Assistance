@@ -186,12 +186,6 @@ function App() {
                   }`}
                 key={message.id}
               >
-                {message.sender === 'bot' && (
-                  <div className="message-avatar bot-avatar">
-                    <Bot size={19} />
-                  </div>
-                )}
-
                 <div className="message-content">
                   <div
                     className={`message-bubble ${message.sender === 'user'
