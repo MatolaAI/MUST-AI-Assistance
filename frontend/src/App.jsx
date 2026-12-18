@@ -94,6 +94,7 @@ function App() {
 
     setMessages([])
     setQuestion('')
+    setIsOpen(true)
   }
 
   return (
@@ -241,14 +242,16 @@ function App() {
         </section>
       )}
 
-      <button
-        className={`chat-launcher ${isOpen ? 'launcher-open' : ''}`}
-        onClick={() => setIsOpen(!isOpen)}
-        aria-label={isOpen ? 'Close MUST AI chat' : 'Open MUST AI chat'}
-      >
-        {isOpen ? <X size={27} /> : <MessageCircle size={29} />}
-        {!isOpen && <span className="launcher-dot" />}
-      </button>
+      {!isOpen && (
+        <button
+          className="chat-launcher"
+          onClick={() => setIsOpen(true)}
+          aria-label="Open MUST AI chat"
+        >
+          <MessageCircle size={29} />
+          <span className="launcher-dot" />
+        </button>
+      )}
     </>
   )
 }
