@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+**/venv/
+**/.venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Generated vector database
+backend/vector_store/*
+!backend/vector_store/.gitkeep
+
+# University PDF documents
+backend/data/pdfs/*
+!backend/data/pdfs/.gitkeep
+
+# Other generated data
+backend/data/other_data/*
+
+# IDE and system files
+.vscode/
+.idea/
+.DS_Store
