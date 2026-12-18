@@ -9,7 +9,6 @@ import {
   Sparkles,
   User,
   Bot,
-  FileText,
 } from 'lucide-react'
 import './App.css'
 const API_URL = 'http://127.0.0.1:8000/api/v1/chat'
@@ -196,8 +195,8 @@ function App() {
                 <div className="message-content">
                   <div
                     className={`message-bubble ${message.sender === 'user'
-                        ? 'user-bubble'
-                        : 'bot-bubble'
+                      ? 'user-bubble'
+                      : 'bot-bubble'
                       } ${message.isError ? 'error-bubble' : ''}`}
                   >
                     {message.loading && (
@@ -215,24 +214,6 @@ function App() {
                     {message.sender === 'user' ? 'You' : 'MUST AI Assistant'}
                   </span>
 
-                  {message.sources?.length > 0 && (
-                    <div className="message-sources">
-                      <p>
-                        <FileText size={14} />
-                        Sources
-                      </p>
-
-                      {message.sources.map((source, index) => (
-                        <div
-                          className="source-item"
-                          key={`${source.document}-${source.page}-${index}`}
-                        >
-                          <span>{source.document}</span>
-                          <span>Page {source.page}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
                 </div>
 
                 {message.sender === 'user' && (
