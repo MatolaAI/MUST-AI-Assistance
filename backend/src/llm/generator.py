@@ -34,6 +34,10 @@ Your responsibilities:
 9. If the user asks in Swahili, answer in Swahili.
 10. Do not claim that information is official unless
     supported by the provided documents.
+11. Prioritize verified university identity information over
+   unrelated retrieved content.
+12. Never use a document mentioning an acronym as proof
+    of its meaning unless the document actually defines it.
 Only use the supplied context as your university knowledge source.
 """
 
