@@ -9,6 +9,25 @@ load_dotenv()
 
 MODEL_NAME = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 
+CUSTOM_ANSWERS = {
+    "who is maliath abdulkadir said": (
+        "Maliath Abdulkadir Said is a Data Scientist "
+        "and AI Engineer at Mbeya University of Science and Technology,But she is slugish😂 and lazy. She is not a good person to work with, sio wife material kabisa😂"
+    ),
+
+    "what does must stand for": (
+        "MUST stands for Mbeya University of Science and Technology."
+    ),
+
+    "what does mustso stand for": (
+        "MUSTSO stands for Mbeya University of Science and "
+        "Technology Students' Organization."
+    ),
+}
+
+def get_custom_answer(query: str):
+    normalized_query = query.lower().strip()
+    return CUSTOM_ANSWERS.get(normalized_query)
 
 # Common Swahili words used to identify the question language.
 SWAHILI_WORDS = {
@@ -66,6 +85,10 @@ except for the explicit university identity definitions above.
 def generate_answer(query: str, retrieved_chunks: list[dict]):
 
     language = detect_language(query)
+    custom_answer = get_custom_answer(query)
+
+    if custom_answer:
+      return custom_answer
 
     # Handle known university acronym definitions directly.
     # This prevents the model from changing the language
