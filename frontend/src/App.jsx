@@ -149,9 +149,9 @@ function App() {
             {messages.length === 0 && (
               <>
                 <div className="message-row bot-row">
-                  <div className="message-avatar bot-avatar">
+                  {/* <div className="message-avatar bot-avatar">
                     <Bot size={19} />
-                  </div>
+                  </div> */}
 
                   <div className="message-content">
                     <div className="message-bubble bot-bubble">
@@ -159,9 +159,6 @@ function App() {
                       you with information about Mbeya University of Science
                       and Technology.
                     </div>
-                    <span className="message-time">
-                      MUST AI Assistant
-                    </span>
                   </div>
                 </div>
 
